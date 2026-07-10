@@ -9,7 +9,7 @@ passive Bluetooth advertisements into native HA sensor entities:
 - Water temperature (°C)
 - Conductivity (µS/cm)
 - Salinity (g/L)
-- Battery voltage (V) — diagnostic, disabled by default
+- Battery voltage (V) - diagnostic, disabled by default
 
 No cloud account, no Blue Connect app, and **no MQTT**. Readings arrive as BLE
 advertisements through any Home Assistant Bluetooth proxy (or a local
@@ -18,7 +18,7 @@ Bluetooth adapter) and are decoded locally into entities.
 > **Status: early release (v0.1.x), working.** The decoder is validated
 > against a real 2026 Blue Connect Gold on a salt-water pool, cross-checked
 > with the iAqualink+ app (pH exact, ORP within 4 mV). Field testing so far
-> covers a single unit — see *Known limitations* below and
+> covers a single unit - see *Known limitations* below and
 > [`docs/PROTOCOL.md`](docs/PROTOCOL.md) for per-field confidence.
 
 ## Why this exists
@@ -27,8 +27,8 @@ The 2026 Blue Connect Gold (rechargeable USB-C battery, new app) uses a
 **completely different, much simpler BLE protocol** than the original device.
 Existing integrations do not work with it:
 
-- [`Fluidra-pool`](https://github.com/foXaCe/Fluidra-pool) — cloud API, read-only, needs a Fluidra account.
-- [`blue_connect_go`](https://github.com/adamantivm/BlueConnect) — old-generation local protocol.
+- [`Fluidra-pool`](https://github.com/foXaCe/Fluidra-pool) - cloud API, read-only, needs a Fluidra account.
+- [`blue_connect_go`](https://github.com/adamantivm/BlueConnect) - old-generation local protocol.
 
 The new device broadcasts all its readings in a passive BLE advertisement
 (manufacturer company ID `0x6A03`), so a fully local integration is possible.

@@ -43,7 +43,7 @@ callback that is immune to MAC rotation.
 `connectable: false` is what lets non-connectable proxies (Shelly) deliver the
 advert. Fires on **any** MAC.
 
-**Live updates** — register a manufacturer-ID callback rather than an
+**Live updates** - register a manufacturer-ID callback rather than an
 address-bound coordinator:
 
 ```python
@@ -57,7 +57,7 @@ bluetooth.async_register_callback(
 
 The callback decodes via `parser.py` and updates the entities directly.
 
-**Identity / `unique_id`** — never the MAC. The advertised *Complete Local
+**Identity / `unique_id`** - never the MAC. The advertised *Complete Local
 Name* carries a stable 10-character serial (`BC3-XXXXXXXXXX`), used as the
 config-entry `unique_id` and device identifier. Discovery aborts until an
 advertisement carrying the name has been seen, so a rotating MAC can never
@@ -81,7 +81,7 @@ HA convention keeps BLE decoding in a standalone, unit-testable PyPI package
 (e.g. `govee-ble`, `xiaomi-ble`) consumed by the integration.
 
 - **Now:** the decoder is *vendored* at
-  `custom_components/blueconnect_ble/parser.py` — zero external deps, easy local
+  `custom_components/blueconnect_ble/parser.py` - zero external deps, easy local
   iteration during validation.
 - **Later (release):** extract to a `blueconnect-ble` PyPI package built on
   `bluetooth-sensor-state-data` / `sensor-state-data`, exposing a
@@ -108,10 +108,10 @@ HA convention keeps BLE decoding in a standalone, unit-testable PyPI package
 | Entity | device_class | unit | state_class |
 |--------|--------------|------|-------------|
 | Temperature | temperature | °C | measurement |
-| pH | ph | — | measurement |
-| ORP / redox | — (no dc) | mV | measurement |
+| pH | ph | - | measurement |
+| ORP / redox | - (no dc) | mV | measurement |
 | Conductivity | conductivity | µS/cm | measurement |
-| Salinity | — (no dc) | g/L | measurement |
+| Salinity | - (no dc) | g/L | measurement |
 | Battery voltage | voltage | V | measurement (diagnostic, disabled by default) |
 
 ## Key references

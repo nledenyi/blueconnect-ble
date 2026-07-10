@@ -9,7 +9,7 @@ The integration is a standard HA custom component:
 2. Ensure a Bluetooth proxy is in range of the sensor.
 3. Restart HA; add the integration; watch entities.
 
-The decoder is pure Python and unit-testable without HA — plain `pytest` works
+The decoder is pure Python and unit-testable without HA - plain `pytest` works
 (`tests/conftest.py` loads the parser without importing Home Assistant).
 
 ## Protocol changes

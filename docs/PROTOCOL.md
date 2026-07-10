@@ -9,7 +9,7 @@ The device is a passive BLE beacon. No connection, pairing, GATT or cloud is
 involved. It broadcasts under manufacturer company identifier **`0x6A03`
 (27139)** and emits **two distinct advertisement types**:
 
-1. **The readings advert — an 18-byte, plaintext, big-endian payload.** This
+1. **The readings advert - an 18-byte, plaintext, big-endian payload.** This
    is the one that carries the measurements and the only one the integration
    decodes. It is sent with the device's latest full measurement (taken
    roughly hourly, more often while the app is in use).
@@ -24,21 +24,21 @@ the serial in the name is the only stable identity anchor.
 ## Byte layout (18-byte readings payload)
 
 All multi-byte fields are **16-bit big-endian**: `value = (high << 8) | low`.
-Offsets are into the **manufacturer payload** — the bytes *after* the 2-byte
+Offsets are into the **manufacturer payload** - the bytes *after* the 2-byte
 `03 6A` company ID (i.e. the value of `manufacturer_data[0x6A03]`).
 
 | Offset | Field                 | Decode        | Confidence |
 |-------:|-----------------------|---------------|------------|
 | 0–1    | Measurement counter   | raw           | high (rolls per measurement) |
-| 2      | status / checksum     | —             | unknown |
+| 2      | status / checksum     | -             | unknown |
 | 3–4    | Water temperature °C  | ÷ 100         | high (matches app) |
 | 5–6    | pH                    | ÷ 10          | high (exact vs app) |
 | 7–8    | ORP / redox mV        | raw           | high (within 4 mV of app) |
 | 9–10   | Conductivity µS/cm    | raw           | high (consistent with salinity) |
 | 11–12  | Salinity g/L          | ÷ 100         | medium (self-consistent, ~app) |
-| 13     | unknown               | —             | unknown |
+| 13     | unknown               | -             | unknown |
 | 14–15  | Battery V             | ÷ 1000        | medium (unconfirmed scale) |
-| 16–17  | tail / status         | —             | unknown |
+| 16–17  | tail / status         | -             | unknown |
 
 ### Worked example (captured from a real salt pool)
 
@@ -52,13 +52,13 @@ Payload `50 09 CC 0A 37 00 53 02 84 20 0F 01 BD 64 10 29 80 14`:
 - Salinity `0x01BD` = 445 ÷ 100 = **4.45 g/L** (app: 4.6)
 - Battery `0x1029` = 4137 ÷ 1000 = **4.137 V**
 
-The decoder is `custom_components/blueconnect_ble/parser.py` — the single
+The decoder is `custom_components/blueconnect_ble/parser.py` - the single
 source of truth for this layout. `tests/test_parser.py` pins this exact
 capture as a regression test.
 
 ## Open questions
 
-- Exact meaning of byte 2 and bytes 13/16–17 — not needed for decoding.
+- Exact meaning of byte 2 and bytes 13/16–17 - not needed for decoding.
 - Battery scale: ÷ 1000 → V is plausible (Li-ion range) but not confirmed
   against a reference; the battery entity ships disabled by default.
 - Salinity on a second, independent pool would raise its confidence to high.
