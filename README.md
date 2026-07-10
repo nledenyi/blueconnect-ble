@@ -55,6 +55,14 @@ ID and identifies it by the serial in its advertised name (see
    confirm the discovery. (Or add it manually via *Settings → Devices &
    services → Add integration*.)
 
+> **First readings can take up to an hour.** The sensor beacons every few
+> seconds, so discovery itself is quick - but the advertisement that carries
+> the actual readings is only sent when the device takes a measurement,
+> roughly hourly. Until the first readings advert arrives, the entities show
+> *unavailable*. This is expected. Opening the iAqualink+ app near the pool
+> typically wakes the device and triggers a fresh measurement if you want
+> values sooner. After that, values survive HA restarts.
+
 ## Calibration
 
 The integration supports a single-point additive offset per reading (like the
@@ -65,7 +73,8 @@ on each sensor.
 ## Known limitations
 
 - The sensor takes a full measurement roughly **hourly** (more often while the
-  app is in use); entities update at that cadence.
+  app is in use); entities update at that cadence, and after a fresh install
+  they stay *unavailable* until the first measurement broadcast arrives.
 - **Battery voltage** scaling is plausible but unconfirmed against a reference,
   which is why the entity is disabled by default.
 - **Salinity** decoding is self-consistent and close to the app but has only
@@ -80,6 +89,14 @@ BLE protocol groundwork by **mattsday** on the Home Assistant community forum:
 <https://community.home-assistant.io/t/zodiac-2026-version-blue-connect-pool-water-quality-monitor/1015005>
 
 This project is not affiliated with Zodiac, Fluidra or iAqualink.
+
+## AI disclosure
+
+This integration was built AI-first: the protocol analysis and code were
+written by Claude Opus, then audited by a multi-agent Claude Fable review
+pass for HA and HACS compliance. Every release is tested by a human against
+a real 2026 Blue Connect Gold in a real salt-water pool, and a human reads
+and answers the issues.
 
 ## License
 
