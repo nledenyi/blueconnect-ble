@@ -1,0 +1,29 @@
+"""Constants for the Zodiac Blue Connect (BLE) integration."""
+
+DOMAIN = "blueconnect_ble"
+
+# BLE manufacturer company identifier the sensor advertises under (0x6A03).
+MANUFACTURER_ID = 27139
+
+MANUFACTURER = "Zodiac"
+MODEL = "Blue Connect Gold"
+
+# Config-entry data keys.
+CONF_ADDRESS = "address"
+CONF_SERIAL = "serial"
+CONF_NAME = "name"
+
+# Calibration: a single-point additive offset per reading (like the app), stored in
+# the config entry's options. sensor key -> (step, min, max, unit) for the options form.
+CALIBRATION_FIELDS: dict[str, tuple[float, float, float, str]] = {
+    "temperature": (0.1, -5.0, 5.0, "°C"),
+    "ph": (0.1, -2.0, 2.0, "pH"),
+    "orp": (1.0, -500.0, 500.0, "mV"),
+    "conductivity": (10.0, -5000.0, 5000.0, "µS/cm"),
+    "salinity": (0.1, -5.0, 5.0, "g/L"),
+}
+
+
+def offset_key(sensor_key: str) -> str:
+    """Option key holding the calibration offset for a given sensor key."""
+    return f"{sensor_key}_offset"

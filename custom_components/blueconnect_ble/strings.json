@@ -1,0 +1,49 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "bluetooth_confirm": {
+        "description": "Set up {name}? Its pH, ORP, temperature, conductivity and salinity will be read passively from its Bluetooth advertisements."
+      },
+      "user": {
+        "description": "Choose a discovered Blue Connect sensor.",
+        "data": {
+          "address": "Device"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
+      "no_devices_found": "No unconfigured Blue Connect sensors found. Make sure the sensor is powered and in range of a Home Assistant Bluetooth proxy.",
+      "no_serial": "The advertisement did not carry the device name yet. Discovery retries automatically once an advertisement with the name arrives."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calibration",
+        "description": "Add an offset to each reading so it matches a reference measurement (e.g. a manual test kit or the app). Leave a field at 0 for no adjustment.",
+        "data": {
+          "temperature_offset": "Temperature offset (°C)",
+          "ph_offset": "pH offset",
+          "orp_offset": "ORP offset (mV)",
+          "conductivity_offset": "Conductivity offset (µS/cm)",
+          "salinity_offset": "Salinity offset (g/L)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "orp": {
+        "name": "ORP"
+      },
+      "salinity": {
+        "name": "Salinity"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "domain": "blueconnect_ble",
+  "name": "Zodiac Blue Connect (BLE)",
+  "bluetooth": [
+    { "connectable": false, "manufacturer_id": 27139 }
+  ],
+  "codeowners": ["@nledenyi"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/nledenyi/blueconnect-ble",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/nledenyi/blueconnect-ble/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

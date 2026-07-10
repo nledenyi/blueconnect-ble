@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.DS_Store
+
+# Internal / local-only files - not part of the published integration
+CLAUDE.md
+HANDOFF.md
+tools/
+specs/
+.specify/
+.claude/
+docs/DECODE-SOLVED.md
+docs/APP-RE-FINDINGS.md
+docs/BLUTTER-FINDINGS.md
+docs/EXTENDED-ADV-BREAKTHROUGH.md
+docs/ROADMAP.md
+docs/HACS-PUBLISHING.md
