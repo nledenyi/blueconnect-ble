@@ -13,6 +13,7 @@ build/
 
 # Internal / local-only files - not part of the published integration
 CLAUDE.md
+AGENTS.md
 HANDOFF.md
 tools/
 specs/
