@@ -132,7 +132,11 @@ class BlueConnectSensor(RestoreSensor):
     @property
     def available(self) -> bool:
         """Available when the device is present and we have a value to show."""
-        if self.coordinator.reading is not None:
+        if (reading := self.coordinator.reading) is not None:
+            if self.entity_description.value_fn(reading) is None:
+                # The hardware does not report this one (conductivity and
+                # salinity on a unit with no conductivity cell).
+                return False
             return self.coordinator.available
         return self.coordinator.present and self._restored_value is not None
 
@@ -143,6 +147,8 @@ class BlueConnectSensor(RestoreSensor):
             # value (it already includes any offset applied when it was stored).
             return self._restored_value
         value = self.entity_description.value_fn(reading)
+        if value is None:
+            return None
         if offset := self._calibration_offset():
             value = round(value + offset, 4)
         return value

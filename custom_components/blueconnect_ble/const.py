@@ -6,7 +6,10 @@ DOMAIN = "blueconnect_ble"
 MANUFACTURER_ID = 27139
 
 MANUFACTURER = "Zodiac"
-MODEL = "Blue Connect Gold"
+# Covers the whole 2026 "BC3" family. The Gold/Silver split is not stated in the
+# advert: the only tell is a missing conductivity cell, which a Gold with a
+# failed cell would also show, so it is not safe to name the variant from it.
+MODEL = "Blue Connect 3"
 
 # Config-entry data keys.
 CONF_ADDRESS = "address"

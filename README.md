@@ -80,8 +80,9 @@ on each sensor.
 - **Salinity** decoding is self-consistent and close to the app but has only
   been validated on one pool; conductivity and the other fields are
   high-confidence. Per-field status: [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
-- Only the 2026 Blue Connect **Gold** is tested. Other 2026 variants likely
-  share the protocol but are unconfirmed.
+- The **Silver** has no conductivity cell, so its conductivity and salinity
+  entities stay unavailable. Everything else works. Only the Gold has been
+  tested by us directly; the Silver decode comes from two community captures.
 
 ## Credits
 
