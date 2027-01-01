@@ -61,7 +61,6 @@ SENSORS: tuple[BlueConnectSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
-        icon="mdi:flash-outline",
         value_fn=lambda r: r.orp_mv,
     ),
     BlueConnectSensorDescription(
@@ -78,7 +77,6 @@ SENSORS: tuple[BlueConnectSensorDescription, ...] = (
         native_unit_of_measurement="g/L",
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
-        icon="mdi:shaker-outline",
         value_fn=lambda r: r.salinity_g_l,
     ),
     BlueConnectSensorDescription(

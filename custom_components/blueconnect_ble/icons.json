@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "sensor": {
+      "orp": {
+        "default": "mdi:flash-outline"
+      },
+      "salinity": {
+        "default": "mdi:shaker-outline"
+      }
+    }
+  }
+}
