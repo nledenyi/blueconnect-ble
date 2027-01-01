@@ -1,0 +1,16 @@
+name: Weekly validation
+
+# In a file of its own on purpose. GitHub disables a workflow that has a schedule
+# after 60 days without activity in the repository, for all of its triggers.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
