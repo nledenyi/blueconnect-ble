@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A water drop with a small sensor float on the waterline inside. Original artwork, MIT. -->
+  <defs>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5cd6e6"/>
+      <stop offset="1" stop-color="#0b7fb0"/>
+    </linearGradient>
+    <clipPath id="inside"><path d="M256 6C214 92 84 196 84 334a172 172 0 0 0 344 0C428 196 298 92 256 6z"/></clipPath>
+  </defs>
+  <path d="M256 6C214 92 84 196 84 334a172 172 0 0 0 344 0C428 196 298 92 256 6z" fill="url(#drop)"/>
+  <g clip-path="url(#inside)">
+    <path d="M60 352c33-26 65-26 98 0s65 26 98 0 65-26 98 0 65 26 98 0v160H60z" fill="#075985"/>
+  </g>
+  <rect x="212" y="222" width="88" height="196" rx="44" fill="#ffffff"/>
+  <circle cx="256" cy="268" r="20" fill="#f59e0b"/>
+</svg>
