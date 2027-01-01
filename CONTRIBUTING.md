@@ -1,45 +1,40 @@
-# Contributing / development
+# Contributing
 
-## Local development loop
+## Tests
 
-The integration is a standard HA custom component:
+The tests need Python 3.14 and run a real Home Assistant with a fake Bluetooth
+proxy:
 
-1. Symlink or copy `custom_components/blueconnect_ble/` into a dev HA config's
-   `config/custom_components/`.
-2. Ensure a Bluetooth proxy is in range of the sensor.
-3. Restart HA; add the integration; watch entities.
+```
+pip install -r requirements_test.txt
+ruff check .
+ruff format --check .
+pytest
+```
 
-The decoder is pure Python and unit-testable without HA - plain `pytest` works
-(`tests/conftest.py` loads the parser without importing Home Assistant).
+`requirements_test.txt` pins the Home Assistant version. When you change it, pin
+`pytest-homeassistant` to the same version number as Home Assistant.
+
+To try a change on a real system, copy `custom_components/blueconnect_ble/` to the
+`custom_components` folder of your Home Assistant and restart it.
 
 ## Protocol changes
 
-`custom_components/blueconnect_ble/parser.py` is the **single source of truth**
-for the byte layout. If validation shows a field is wrong, fix it there only,
-and update `docs/PROTOCOL.md`. Add a regression test with the captured raw
-bytes and expected values.
+`custom_components/blueconnect_ble/parser.py` is the only place that knows the byte
+layout. When you change it, add a test with the raw bytes and the expected values,
+and update `docs/PROTOCOL.md`. Do not match on a fixed company id: it is part of a
+timestamp.
 
-## Adding a decoded field
+For a new entity, also add a description in `sensor.py` and update the table in the
+README. Never change the unique id of an existing entity.
 
-1. Add/confirm the offset in `parser.py` (+ a test with real bytes).
-2. Add a `SensorEntityDescription` in `sensor.py`.
-3. Update `docs/PROTOCOL.md` and the entity table in `docs/ARCHITECTURE.md`.
+## Icon
 
-## Parser library split (planned)
+`docs/icon.svg` is the source of the two PNG files in
+`custom_components/blueconnect_ble/brand/` (256 and 512 pixels).
 
-For a possible HA core / default-store submission the decoder would be
-extracted to a PyPI package (built on `bluetooth-sensor-state-data`). Until
-then it is vendored to keep the integration dependency-free. See
-`docs/ARCHITECTURE.md`.
+## Commits
 
-## Code style / checks
-
-- `ruff check` + `ruff format`
-- `mypy custom_components/blueconnect_ble`
-- `pytest`
-- The HACS and Hassfest GitHub Actions must pass.
-
-## Commit hygiene
-
-- Commit messages in English.
-- No secrets, no personal data, no private IPs in tracked files.
+Write commit messages in English. Keep secrets, serial numbers, Bluetooth addresses
+and private IP addresses out of the repository. Use payloads only if their owner
+has published them or agreed to it.
