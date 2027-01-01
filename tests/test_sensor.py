@@ -17,6 +17,10 @@ from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import mock_restore_cache_with_extra_data
+from pytest_homeassistant.components.diagnostics import (
+    get_diagnostics_for_config_entry,
+)
+from pytest_homeassistant.typing import ClientSessionGenerator
 
 from .common import (
     DOMAIN,
@@ -456,3 +460,25 @@ async def test_two_devices(hass: HomeAssistant, proxy: FakeProxy) -> None:
     await settle(hass)
     assert value(hass, "temperature") == "20.0"
     assert value(hass, "temperature", SERIAL2) == "22.0"
+
+
+# --- diagnostics -------------------------------------------------------------------------
+
+
+async def test_diagnostics(
+    hass: HomeAssistant, proxy: FakeProxy, hass_client: ClientSessionGenerator
+) -> None:
+    proxy.hear(SILVER_ISSUE_2B, name=NAME)
+    proxy.hear(measured(NOW))
+    entry = make_entry(hass)
+    await setup(hass, entry)
+    data = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+    assert data["last_advert"]["manufacturer_data"] == {
+        "0x6B03": measured(NOW)[1],
+    }
+    assert data["last_advert"]["has_name"] is True
+    assert data["last_advert"]["scanner_type"] == "FakeProxy"
+    assert data["reading"]["measured_at"] == "2026-12-20T12:00:00+00:00"
+    assert data["available"] is True
+    for private in (SERIAL, MAC1, proxy.source):
+        assert private not in str(data)
