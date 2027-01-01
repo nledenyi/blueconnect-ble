@@ -122,8 +122,8 @@ This project is not affiliated with Zodiac, Fluidra or iAqualink.
 ## AI disclosure
 
 The protocol analysis and the code of this integration are written by Claude
-models, and reviewed by further Claude agents. A human decides what is released,
-and reads and answers the issues. v0.1.0 was checked against a real Blue Connect 3
+models, and reviewed by further Claude agents. A human decides what is released
+and approves the replies to issues. v0.1.0 was checked against a real Blue Connect 3
 Gold in a salt water pool. v0.2.0 was tested with recorded and synthetic
 broadcasts only, because that sensor is in winter storage. The release notes say
 what each version was tested with.
