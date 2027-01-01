@@ -3,19 +3,22 @@
     "flow_title": "{name}",
     "step": {
       "bluetooth_confirm": {
-        "description": "Set up {name}? Its pH, ORP, temperature, conductivity and salinity will be read passively from its Bluetooth advertisements."
+        "description": "Set up {name}? Its readings are received from its Bluetooth broadcasts. Nothing is sent to the sensor."
       },
       "user": {
         "description": "Choose a discovered Blue Connect sensor.",
         "data": {
           "address": "Device"
+        },
+        "data_description": {
+          "address": "The name ends with the serial number of the sensor."
         }
       }
     },
     "abort": {
       "already_configured": "Device is already configured",
-      "no_devices_found": "No unconfigured Blue Connect sensors found. Make sure the sensor is powered and in range of a Home Assistant Bluetooth proxy.",
-      "no_serial": "The advertisement did not carry the device name yet. Discovery retries automatically once an advertisement with the name arrives."
+      "no_devices_found": "No new Blue Connect 3 sensor found. Make sure that the sensor is in range of a Bluetooth adapter or proxy. The sensor is recognised by its name (BC3-...), and a scanner in active or automatic mode receives the name sooner.",
+      "no_serial": "The name of this device does not contain a Blue Connect serial number."
     }
   },
   "options": {
@@ -29,6 +32,13 @@
           "orp_offset": "ORP offset (mV)",
           "conductivity_offset": "Conductivity offset (µS/cm)",
           "salinity_offset": "Salinity offset (g/L)"
+        },
+        "data_description": {
+          "temperature_offset": "Added to every temperature reading. Use a negative number if the sensor shows too much.",
+          "ph_offset": "Added to every pH reading. Example: the sensor shows 8.3 and your test kit 8.1, so enter -0.2.",
+          "orp_offset": "Added to every ORP reading.",
+          "conductivity_offset": "Added to every conductivity reading. It does not change the salinity.",
+          "salinity_offset": "Added to every salinity reading."
         }
       }
     }
@@ -43,6 +53,9 @@
       },
       "battery_voltage": {
         "name": "Battery voltage"
+      },
+      "last_measurement": {
+        "name": "Last measurement"
       }
     }
   }

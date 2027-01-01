@@ -28,7 +28,6 @@ from .const import (
     CONF_NAME,
     CONF_SERIAL,
     DOMAIN,
-    MANUFACTURER_ID,
     offset_key,
 )
 from .parser import serial_from_name
@@ -58,19 +57,13 @@ class BlueConnectConfigFlow(ConfigFlow, domain=DOMAIN):
         self, discovery_info: BluetoothServiceInfoBleak
     ) -> ConfigFlowResult:
         """Handle a flow initialised by Bluetooth discovery."""
-        # The device rotates its MAC, so the unique_id must be the serial from
-        # the advertised name. The name can lag the first manufacturer-data
-        # match; abort until an advert carrying it re-triggers discovery.
+        # The address may change, so the unique_id is the serial from the name.
+        # The coordinator of a configured sensor follows the address by itself.
         serial = serial_from_name(discovery_info.name)
         if serial is None:
             return self.async_abort(reason="no_serial")
         await self.async_set_unique_id(serial)
-        self._abort_if_unique_id_configured(
-            updates={
-                CONF_ADDRESS: discovery_info.address,
-                CONF_NAME: discovery_info.name,
-            }
-        )
+        self._abort_if_unique_id_configured()
         self._discovery = discovery_info
         self.context["title_placeholders"] = {"name": _title(discovery_info)}
         return await self.async_step_bluetooth_confirm()
@@ -97,17 +90,14 @@ class BlueConnectConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(
                 serial_from_name(info.name), raise_on_progress=False
             )
-            self._abort_if_unique_id_configured(
-                updates={CONF_ADDRESS: info.address, CONF_NAME: info.name}
-            )
+            self._abort_if_unique_id_configured()
             return self._async_create(info)
 
-        current = self._async_current_ids()
+        current = self._async_current_ids(include_ignore=False)
         self._discovered = {
             info.address: info
             for info in async_discovered_service_info(self.hass, connectable=False)
-            if MANUFACTURER_ID in info.manufacturer_data
-            and (serial := serial_from_name(info.name)) is not None
+            if (serial := serial_from_name(info.name)) is not None
             and serial not in current
         }
         if not self._discovered:

@@ -1,71 +1,118 @@
-"""Tests for the Blue Connect advertisement decoder.
+"""Tests for the decoder, with every payload posted so far."""
 
-These assert the decode against a real payload captured 2026-07-09 from a
-2026 Blue Connect Gold (cross-checked with the iAqualink+ app), the two
-community-reported Silver payloads with no conductivity cell, and the
-rejection of the 27-byte opaque beacon. See docs/PROTOCOL.md.
-"""
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
+import pytest
 
 from custom_components.blueconnect_ble.parser import (
-    PAYLOAD_LENGTH,
+    BlueConnectReading,
     decode,
+    readings_payloads,
     serial_from_name,
 )
 
-# Real 18-byte 0x6A03 readings payload (nRF Connect + HA bluetooth), pool water.
-REAL_PAYLOAD = bytes.fromhex("5009cc0a3700530284200f01bd6410298014")
-# Blue Connect 3 Silver, which has no conductivity cell and sends 0xFFFF for it.
-# Reported by Stefan75 (issue #1, BC3-QX25002514) and Spaco (forum post #3).
-SILVER_PAYLOAD_STEFAN = bytes.fromhex("6e23e50a1f004d0302ffff115d640fd08114")
-SILVER_PAYLOAD_SPACO = bytes.fromhex("02e9500975004d02e9ffff11c26410408114")
-# The separate 27-byte opaque beacon the same device also broadcasts.
-BEACON_PAYLOAD = bytes.fromhex("e74d3d71cd1adfbd34e77d36f38db4d1fd356ddeb8d74dbdf34d78")
+from .common import (
+    GOLD,
+    ISSUE_2_50000,
+    SILVER_FORUM,
+    SILVER_ISSUE_1,
+    SILVER_ISSUE_2A,
+    SILVER_ISSUE_2B,
+    SILVER_ISSUE_3,
+    Advert,
+)
 
 
-def test_decodes_real_readings_payload() -> None:
-    reading = decode(REAL_PAYLOAD)
-    assert reading is not None
-    assert reading.counter == 20489
-    assert reading.temperature_c == 26.15  # app showed 26.8 (7.5 h earlier)
-    assert reading.ph == 8.3  # exact vs app
-    assert reading.orp_mv == 644  # app showed 648
-    assert reading.conductivity_us_cm == 8207  # ~4.6 g/L salt
-    assert reading.salinity_g_l == 4.45  # app showed 4.6
-    assert reading.battery_v == 4.137
+@pytest.mark.parametrize(
+    ("advert", "expected"),
+    [
+        (
+            GOLD,
+            (
+                datetime(2026, 7, 9, 20, 51, 24, tzinfo=UTC),
+                *(26.15, 8.3, 644, 8207, 4.45, 100, 4.137),
+            ),
+        ),
+        (
+            SILVER_ISSUE_1,
+            (
+                datetime(2026, 8, 1, 16, 50, 45, tzinfo=UTC),
+                *(25.91, 7.7, 770, None, None, 100, 4.048),
+            ),
+        ),
+        (
+            SILVER_ISSUE_2A,
+            (
+                datetime(2026, 11, 21, 14, 37, 35, tzinfo=UTC),
+                *(39.34, 7.0, 372, None, None, 100, 4.173),
+            ),
+        ),
+        (
+            SILVER_ISSUE_2B,
+            (
+                datetime(2026, 11, 21, 15, 37, 35, tzinfo=UTC),
+                *(39.17, 7.0, 356, None, None, 100, 4.173),
+            ),
+        ),
+        (
+            # Exactly 50000 uS/cm. Not hidden: a Gold in storage solution really
+            # reports more than that, and the app shows the salinity from it.
+            ISSUE_2_50000,
+            (
+                datetime(2026, 11, 30, 16, 20, 36, tzinfo=UTC),
+                *(14.8, 7.4, 848, 50000, 42.65, 100, 4.158),
+            ),
+        ),
+        (
+            SILVER_ISSUE_3,
+            (
+                datetime(2026, 12, 16, 9, 57, 10, tzinfo=UTC),
+                *(34.59, 8.2, 655, None, None, 59, 3.675),
+            ),
+        ),
+        (
+            # The clock of this unit was not set (company id 0x0003).
+            SILVER_FORUM,
+            (None, 24.21, 7.7, 745, None, None, 100, 4.16),
+        ),
+    ],
+)
+def test_published_payloads(advert: Advert, expected: tuple) -> None:
+    ((timestamp, payload),) = readings_payloads(
+        {advert[0]: bytes.fromhex(advert[1])}
+    ).items()
+    assert decode(timestamp, payload) == BlueConnectReading(*expected)
 
 
-def test_silver_reports_no_conductivity_or_salinity() -> None:
-    reading = decode(SILVER_PAYLOAD_STEFAN)
-    assert reading is not None
-    assert reading.counter == 28195
-    assert reading.temperature_c == 25.91
-    assert reading.ph == 7.7
-    assert reading.orp_mv == 770
-    assert reading.battery_v == 4.048
-    # No cell: 0xFFFF conductivity, and the 44.45 g/L in bytes 11-12 is derived
-    # from it, so neither is a real reading.
-    assert reading.conductivity_us_cm is None
-    assert reading.salinity_g_l is None
+@pytest.mark.parametrize(
+    ("before", "after", "changes_at"),
+    [
+        (0x6A03, 0x6B03, datetime(2026, 11, 20, 8, 8, 32, tzinfo=UTC)),
+        (0x6B03, 0x6C03, datetime(2027, 6, 2, 12, 28, 48, tzinfo=UTC)),
+    ],
+)
+def test_company_id_is_part_of_the_time(
+    before: int, after: int, changes_at: datetime
+) -> None:
+    first = bytes(18)
+    last = b"\xff\xff\xff" + bytes(15)
+    change = int(changes_at.timestamp())
+    assert list(readings_payloads({before: last, after: first})) == [change - 1, change]
 
 
-def test_silver_second_unit_decodes_the_same_way() -> None:
-    reading = decode(SILVER_PAYLOAD_SPACO)
-    assert reading is not None
-    assert reading.temperature_c == 24.21
-    assert reading.ph == 7.7
-    assert reading.orp_mv == 745
-    assert reading.battery_v == 4.16
-    assert reading.conductivity_us_cm is None
-    assert reading.salinity_g_l is None
+def test_other_manufacturer_data_is_ignored() -> None:
+    payload = bytes.fromhex(GOLD[1])
+    assert readings_payloads({}) == {}
+    assert readings_payloads({0x6A03: payload[:-1], 0x6B03: payload + b"\0"}) == {}
+    assert readings_payloads({0x004C: payload, 0x6A04: payload}) == {}
 
 
-def test_rejects_27_byte_beacon() -> None:
-    assert decode(BEACON_PAYLOAD) is None
-
-
-def test_rejects_short_and_empty() -> None:
-    assert decode(b"") is None
-    assert decode(bytes(PAYLOAD_LENGTH - 1)) is None
+def test_battery_over_100_percent_is_not_a_percentage() -> None:
+    payload = bytearray.fromhex(GOLD[1])
+    payload[13] = 0xFF
+    assert decode(0, bytes(payload)).battery_percent is None
 
 
 def test_serial_from_name() -> None:

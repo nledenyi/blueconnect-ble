@@ -1,9 +1,11 @@
 """Constants for the Zodiac Blue Connect (BLE) integration."""
 
+from datetime import timedelta
+
 DOMAIN = "blueconnect_ble"
 
-# BLE manufacturer company identifier the sensor advertises under (0x6A03).
-MANUFACTURER_ID = 27139
+# The sensor measures about once an hour. Older readings are not shown as current.
+MAX_AGE = timedelta(hours=6)
 
 MANUFACTURER = "Zodiac"
 # Covers the whole 2026 "BC3" family. The Gold/Silver split is not stated in the

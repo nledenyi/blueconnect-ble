@@ -1,7 +1,7 @@
 """Zodiac Blue Connect (BLE) integration.
 
 Local, passive Bluetooth integration for the 2026-generation Zodiac Blue
-Connect Gold pool sensor. Readings arrive as BLE advertisements (through any
+Connect 3 pool sensor (Gold and Silver). Readings arrive as BLE advertisements (through any
 Home Assistant Bluetooth proxy - a Shelly Gen2+ gateway or an ESPHome ESP32)
 and are decoded into native sensor entities. No cloud, no app, no MQTT.
 """
@@ -26,6 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BlueConnectConfigEntry) 
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.async_update_device_connection()
     return True
 
 

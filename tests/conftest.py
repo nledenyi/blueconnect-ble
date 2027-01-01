@@ -1,28 +1,40 @@
-"""Make the decoder importable without a Home Assistant install.
-
-The integration package's __init__ imports Home Assistant, but the decoder
-itself is pure Python. Pre-registering the parser module under its dotted name
-lets the tests import it without executing the package __init__.
-"""
+"""Fixtures: Home Assistant's real Bluetooth manager, fed by a fake proxy."""
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-from pathlib import Path
+from collections.abc import AsyncGenerator
 
-_NAME = "custom_components.blueconnect_ble.parser"
-_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components"
-    / "blueconnect_ble"
-    / "parser.py"
-)
+import pytest
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import frame
 
-if _NAME not in sys.modules:
-    spec = importlib.util.spec_from_file_location(_NAME, _PATH)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    # Register before exec: the dataclass machinery resolves the module by name.
-    sys.modules[_NAME] = module
-    spec.loader.exec_module(module)
+from .common import NOW, FakeProxy
+
+
+@pytest.fixture(autouse=True)
+def frozen_now(freezer: FrozenDateTimeFactory) -> None:
+    """Start every test at the same moment, shortly after the sample readings."""
+    freezer.move_to(NOW)
+
+
+@pytest.fixture
+async def proxy(
+    hass: HomeAssistant, frozen_now: None, enable_bluetooth: None
+) -> AsyncGenerator[FakeProxy]:
+    """Return a Bluetooth proxy that hears what a test tells it to."""
+    # Home Assistant reports the misuse of an API only once per process.
+    frame._REPORTED_INTEGRATIONS.clear()
+    fake = FakeProxy(hass, "AA:BB:CC:DD:EE:01")
+    yield fake
+    fake.remove()
+
+
+@pytest.fixture
+async def second_proxy(
+    hass: HomeAssistant, proxy: FakeProxy
+) -> AsyncGenerator[FakeProxy]:
+    """Return another Bluetooth proxy in the same house."""
+    fake = FakeProxy(hass, "AA:BB:CC:DD:EE:02")
+    yield fake
+    fake.remove()
