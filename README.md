@@ -1,9 +1,8 @@
 # Zodiac Blue Connect (BLE) for Home Assistant
 
-Local Home Assistant integration for the **2026 Zodiac Blue Connect 3** pool and
-spa sensor, **Gold** and **Silver**. It listens to the Bluetooth broadcasts of the
-sensor. It needs no cloud account, no app and no MQTT, and it never connects to
-the sensor.
+Local Home Assistant integration for the 2026 Zodiac Blue Connect 3 pool and
+spa sensor, both Gold and Silver. It reads the Bluetooth broadcasts of the sensor, so it
+works without the cloud or the app and never has to connect to the sensor.
 
 | Entity | Gold | Silver |
 |---|---|---|
@@ -13,10 +12,9 @@ the sensor.
 | Battery voltage | yes, disabled by default | yes, disabled by default |
 | Last measurement (time) | yes | yes |
 
-> **Coming from v0.1.0?** That version stopped receiving readings on
-> 20 November 2026, and can still show the last values from before that day.
-> Do not dose your pool by them. Update, and your sensor comes back by itself.
-> You do not need to add it again.
+> v0.1.0 stopped receiving readings on 20 November 2026 and may still show the last
+> values from before that day, so please do not dose your pool by them. After the
+> update your sensor comes back by itself and you do not need to add it again.
 
 ## What you need
 
@@ -55,8 +53,8 @@ Home Assistant discovers the sensor by itself. Confirm it under *Settings >
 Devices & services*. You can also select *Add integration* there and search for
 Zodiac Blue Connect.
 
-The readings show up as soon as the sensor is heard. It measures about once an
-hour and repeats the latest measurement in between.
+The readings show up as soon as Home Assistant hears the sensor, which measures about
+once an hour and repeats the latest measurement in between.
 
 ## Calibration
 
@@ -66,29 +64,31 @@ sensor shows its offset in the `calibration_offset` attribute.
 
 ## Good to know
 
-- **Old readings are not shown as current.** The entities become unavailable when
-  there was no new measurement for 6 hours, or when Home Assistant no longer hears
-  the sensor. *Last measurement* keeps the time of the last one. Values restored
-  after a restart follow the same 6 hour limit.
-- **If the clock of the sensor is not set,** the readings work but *Last
-  measurement* is unknown. The 6 hours then count from when Home Assistant first
-  received a reading.
-- **Battery percent** fits the battery voltage in all samples so far, but nobody
-  has compared it with the app yet.
-- A Gold whose conductivity cell fails would probably look like a Silver.
+The entities become unavailable when there has been no new measurement for 6 hours, or
+when Home Assistant no longer hears the sensor. That way an old pH is never shown as
+the current one. *Last measurement* keeps the time of the last reading, and the same
+6 hour limit applies to values restored after a restart.
+
+If the clock of the sensor is not set, the readings still work but *Last measurement*
+is unknown. The 6 hours then count from when Home Assistant first got the reading.
+
+The battery percentage fits the battery voltage in all samples so far, but nobody has
+compared it with the app yet. A Gold whose conductivity cell fails would probably look
+like a Silver.
 
 What is known about each byte is in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
 ## Troubleshooting
 
-- **The sensor is not found.** Look for a name that starts with `BC3-` in the
-  Bluetooth advertisement monitor of Home Assistant. If it is not there, move a
-  receiver closer or set it to active scanning.
-- **Something else is wrong.** Open an
-  [issue](https://github.com/nledenyi/blueconnect-ble/issues/new/choose) and attach
-  the diagnostics file (*Settings > Devices & services > Zodiac Blue Connect (BLE)*,
-  three dots menu, *Download diagnostics*). The serial number and the Bluetooth
-  addresses are removed from it.
+If the sensor is not found, look for a name that starts with `BC3-` in the Bluetooth
+advertisement monitor of Home Assistant. If it is not there, move a receiver closer or
+set it to active scanning.
+
+For anything else, open an
+[issue](https://github.com/nledenyi/blueconnect-ble/issues/new/choose) and attach the
+diagnostics file. You get it under *Settings > Devices & services > Zodiac Blue Connect
+(BLE)*, in the three dots menu, with *Download diagnostics*. Your serial number and
+Bluetooth addresses are removed from it.
 
 ## Removal
 
@@ -102,10 +102,9 @@ Nothing is stored on the sensor.
 ## Other integrations
 
 - [Blue Connect Local](https://github.com/Adrien40/ha-blue-connect-local) is also
-  local and supports the same sensors. It can connect to the sensor as well, to
-  start a measurement or to calibrate it. Choose it if you want that. Choose this
-  one if you want to listen only, or if your only receiver cannot connect, like a
-  Shelly.
+  local and supports the same sensors. It can also connect to the sensor to start a
+  measurement or to calibrate it, which this one does not do. Connecting takes a
+  receiver that can connect, and a Shelly only listens.
 - [Fluidra-pool](https://github.com/foXaCe/Fluidra-pool) reads the sensor from the
   Fluidra cloud, so it works without Bluetooth in range.
 - [BlueConnect](https://github.com/adamantivm/BlueConnect) is for the older Blue
@@ -113,7 +112,7 @@ Nothing is stored on the sensor.
 
 ## Credits
 
-The first decoding of the protocol is by **mattsday** on the
+The first decoding of the protocol is by mattsday on the
 [Home Assistant community forum](https://community.home-assistant.io/t/zodiac-2026-version-blue-connect-pool-water-quality-monitor/1015005).
 Stefan75, JensMKofoed, thogens, FelixClaus83 and Spaco provided the raw data of
 their sensors.

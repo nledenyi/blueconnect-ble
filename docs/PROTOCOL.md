@@ -1,6 +1,6 @@
 # Blue Connect 3 (2026) Bluetooth protocol
 
-The first decoding is by **mattsday** on the
+The first decoding is by mattsday on the
 [Home Assistant community forum](https://community.home-assistant.io/t/zodiac-2026-version-blue-connect-pool-water-quality-monitor/1015005).
 It was checked against a real Gold in a salt water pool and its app, and against the
 payloads that owners of other units have posted.
@@ -29,7 +29,7 @@ seconds (about 194 days):
 One unit was seen with `0x0003`. Its timestamp is 3 January 1970, so most likely its
 clock had not been set yet and was counting from zero.
 
-What follows from this:
+So, if you write your own decoder:
 
 - Do not match on a fixed company id. Use the name, or the low byte `0x03` together
   with the length. `0x0003` is also a real company id of another manufacturer.
@@ -67,16 +67,16 @@ numbers are big-endian.
 
 Notes:
 
-- **Check against the app.** In the pool the broadcast said 26.77 °C, pH 8.3, 648 mV
+- In the pool the broadcast said 26.77 °C, pH 8.3, 648 mV
   and 4.59 g/L. The app showed 26.8, 8.3, 648 and 4.6.
-- **Salinity** is computed by the device from conductivity and temperature. The
+- The device computes salinity from conductivity and temperature. The
   standard seawater formula (PSS-78) gives nearly the same numbers.
-- **Conductivity** is not corrected to 25 °C. In storage solution a Gold reports
-  57041 µS/cm and 36.34 g/L, and the app shows 36.3. So a high value is not
+- Conductivity is not corrected to 25 °C. A Gold in storage solution reports
+  57041 µS/cm and 36.34 g/L while the app shows 36.3, so a high value is not
   necessarily an error.
-- **Battery percent** moves together with the voltage: 100 at 4.05 V and more, 59 at
+- Battery percent moves together with the voltage: 100 at 4.05 V and more, 59 at
   3.675 V. It has not been compared with the app side by side.
-- **Below 0 °C** the encoding is unknown.
+- How temperatures below 0 °C are encoded is unknown.
 
 ### Example
 
@@ -96,8 +96,8 @@ Company id `0x6A03`, payload `50 09 CC 0A 37 00 53 02 84 20 0F 01 BD 64 10 29 80
 ## Units without a conductivity cell (Silver)
 
 The Silver uses the same layout and sends `0xFFFF` as conductivity. Its salinity
-bytes still hold a number, which the device computes from the `0xFFFF`. It means
-nothing, so the decoder drops it too.
+bytes still hold a number that the device computes from the `0xFFFF`. The decoder
+drops it too.
 
 | Source | Id | Payload | °C | pH | mV | 9-10 | 11-12 | Battery |
 |---|---|---|---|---|---|---|---|---|

@@ -11,13 +11,13 @@ Blue Connect 3  --advert-->  Bluetooth proxy or adapter  -->  HA bluetooth
 The company id is part of a timestamp (see [`PROTOCOL.md`](PROTOCOL.md)), so it
 cannot be used to find the sensor.
 
-- **Discovery** matches the name: `"local_name": "BC3-*"` in `manifest.json`. The
+- Discovery matches the name: `"local_name": "BC3-*"` in `manifest.json`. The
   manual step uses the same rule.
-- **Identity** is the serial number in the name. It is the unique id of the config
+- The serial number in the name identifies the sensor. It is the unique id of the config
   entry and the device identifier.
-- **Readings** come from a callback on the address of the sensor, because many adverts
+- Readings come from a callback on the address of the sensor, because many adverts
   arrive without the name.
-- A second callback on the name **follows the serial number to a new address** and
+- A second callback on the name follows the serial number to a new address and
   stores it in the config entry.
 
 `connectable: false` everywhere also accepts receivers that only listen, like a
