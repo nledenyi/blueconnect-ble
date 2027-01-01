@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as it should
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting. The diagnostics file answers most questions, so please attach it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics file
+      description: >-
+        Settings > Devices & services > Zodiac Blue Connect (BLE) > the three dots
+        menu > Download diagnostics. Drag the file here. It holds the raw Bluetooth
+        data of the sensor. The serial number and the Bluetooth addresses are
+        removed. If the sensor is not set up yet, copy its raw advertisement from
+        the Bluetooth advertisement monitor of Home Assistant instead, and remove
+        the serial number.
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model
+      options:
+        - Blue Connect 3 Gold
+        - Blue Connect 3 Silver
+        - Other or not sure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of this integration and of Home Assistant
+      placeholder: 0.2.0, Home Assistant 2026.12.3
+    validations:
+      required: true
+  - type: input
+    id: receiver
+    attributes:
+      label: What receives the Bluetooth signal?
+      placeholder: ESPHome proxy, Shelly (model), USB adapter
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines, if there are any
+      render: text
