@@ -36,9 +36,11 @@ Home Assistant 2024.11 or newer is required.
 
 [![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=nledenyi&repository=blueconnect-ble&category=integration)
 
-1. Use the button, or go to *Settings > Marketplace*, select *Add from link* and
-   enter `https://github.com/nledenyi/blueconnect-ble`. Home Assistant asks you to
-   connect a GitHub account for this.
+1. Use the button, or go to *Settings > Marketplace* and search for **Zodiac Blue
+   Connect**. On your first visit, read and accept the notice. If the search finds
+   nothing, select *Add from link* and enter
+   `https://github.com/nledenyi/blueconnect-ble`. Home Assistant asks you to connect a
+   GitHub account for that.
 2. Open the repository page and select *Install*. Restart Home Assistant if it asks
    for it.
 
