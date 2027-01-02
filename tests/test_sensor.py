@@ -215,13 +215,21 @@ async def test_clock_not_set(
     assert value(hass, "temperature") == "24.21"
     assert value(hass, "last_measurement") == STATE_UNKNOWN
 
-    # Without a device clock the age counts from the first time we got it.
-    await proxy.advance(freezer, 5 * HOUR)
+    # Without a device clock the age counts from the first time we got it. The
+    # sensor repeats itself all the time, or it would be unavailable for silence.
+    async def repeat(advert: Advert, hours: int) -> None:
+        for _ in range(6 * hours):
+            await proxy.advance(freezer, 10 * MINUTE)
+            proxy.hear(advert)
+            await settle(hass)
+
+    await repeat(SILVER_FORUM, 5)
+    assert value(hass, "temperature") == "24.21"
     proxy.hear(stamped(200000, 25.0))
     await settle(hass)
-    await proxy.advance(freezer, 5 * HOUR)
+    await repeat(stamped(200000, 25.0), 5)
     assert value(hass, "temperature") == "25.0"
-    await proxy.advance(freezer, HOUR)
+    await repeat(stamped(200000, 25.0), 1)
     assert value(hass, "temperature") == STATE_UNAVAILABLE
 
 
