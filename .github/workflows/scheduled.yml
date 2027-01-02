@@ -14,3 +14,24 @@ permissions:
 jobs:
   validate:
     uses: ./.github/workflows/validate.yml
+
+  # requirements_test.txt pins Home Assistant. This finds out about changes in
+  # the newest release and the beta before the users do.
+  newest:
+    name: Home Assistant ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: stable
+          - version: beta
+            option: --pre
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install --upgrade ${{ matrix.option }} "pytest-homeassistant[bluetooth]"
+      - run: pip show homeassistant | grep Version
+      - run: pytest

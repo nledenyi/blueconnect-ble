@@ -4,3 +4,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+  # Mainly the pinned Home Assistant in requirements_test.txt.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
